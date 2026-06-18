@@ -1,0 +1,94 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at top left, rgba(88, 101, 242, 0.24), transparent 32rem),
+    linear-gradient(135deg, #0f1117 0%, #151923 45%, #101218 100%);
+  color: #f5f7fb;
+}
+
+.card {
+  width: min(420px, 100%);
+  padding: 32px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.075);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.34);
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: #9da7ff;
+  font-weight: 800;
+}
+
+.card h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.description {
+  margin: 12px 0 24px;
+  color: #aeb6c7;
+  line-height: 1.55;
+}
+
+.form {
+  display: grid;
+  gap: 14px;
+}
+
+.form label {
+  display: grid;
+  gap: 8px;
+  color: #c8cfdd;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.form input {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 13px 14px;
+  background: rgba(12, 15, 22, 0.72);
+  color: #ffffff;
+  outline: none;
+}
+
+.form input:focus {
+  border-color: rgba(88, 101, 242, 0.9);
+  box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.18);
+}
+
+.form button {
+  border: 0;
+  border-radius: 14px;
+  padding: 13px 16px;
+  background: #5865f2;
+  color: #ffffff;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.form button:disabled {
+  cursor: not-allowed;
+  background: rgba(255, 255, 255, 0.12);
+  color: #7f899c;
+}
+
+.error {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(237, 66, 69, 0.14);
+  border: 1px solid rgba(237, 66, 69, 0.28);
+  color: #ff8e91;
+  font-size: 14px;
+  font-weight: 700;
+}

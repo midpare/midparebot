@@ -1,5 +1,7 @@
 import { GuildType } from '@midparebot/db';
 import TeamBuilder from './TeamBuilder';
+import { redirect } from 'next/navigation';
+import { hasGuildAuth } from '@/lib/guildAuth';
 
 type VoiceMember = {
   id: string;
@@ -53,7 +55,16 @@ async function getConfig(guildId: string): Promise<GuildType> {
 
 export default async function CivilWarPage({ params, searchParams }: PageProps) {
   const { guildId } = await params;
+  
+  if (guildId != "1372970709730594957")
+    redirect(`/guilds/1372970709730594957/civil-war`);
+  
+  if (!(await hasGuildAuth(guildId))) {
+    redirect(`/guilds/${guildId}/login`);
+  }
+
   const { voiceChannelId, members } = await searchParams;
+
 
   const selectedMemberIds = members
     ? members.split(',').filter(Boolean)

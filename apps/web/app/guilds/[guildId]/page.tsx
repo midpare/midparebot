@@ -1,4 +1,6 @@
 import { GuildType } from '@midparebot/db';
+import { redirect } from 'next/navigation';
+import { hasGuildAuth } from '@/lib/guildAuth';
 import styles from './page.module.css';
 import CivilWarPanel from './CivilWarPanel';
 
@@ -214,6 +216,13 @@ function ArraySection({
 
 export default async function GuildPage({ params }: PageProps) {
   const { guildId } = await params;
+  
+  if (guildId != "1372970709730594957")
+    redirect(`/guilds/1372970709730594957`);
+
+  if (!(await hasGuildAuth(guildId))) {
+    redirect(`/guilds/${guildId}/login`);
+  }
 
   const [channels, voiceChannels, guildConfig] = await Promise.all([
     getChannels(guildId),

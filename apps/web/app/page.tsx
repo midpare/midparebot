@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 
 type Guild = {
   id: string;
@@ -20,6 +21,7 @@ async function getGuilds(): Promise<Guild[]> {
 }
 
 export default async function HomePage() {
+  redirect(`/guilds/1372970709730594957`);
   const guilds = await getGuilds();
 
   return (
