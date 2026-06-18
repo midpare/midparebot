@@ -1,0 +1,8 @@
+{
+  "apps" : [{
+    "name": "discordbot",
+    "script": "./dist/index.js",
+    "insatances": "1",
+    "watch": true
+  }]
+}

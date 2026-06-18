@@ -1,0 +1,20 @@
+{
+  "name": "midparebot",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "db:build": "npm run build -w @midparebot/db",
+    "bot:dev": "npm run dev -w bot",
+    "bot:build": "npm run build -w bot",
+    "bot:start": "npm run start -w bot",
+    "web:dev": "npm run dev -w web",
+    "web:build": "npm run build -w web",
+    "web:start": "npm run start -w web"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2"
+  }
+}
