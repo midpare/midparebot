@@ -37,7 +37,21 @@ async function getChannels(guildId: string): Promise<Channel[]> {
   );
 
   if (!res.ok) {
-    throw new Error('Failed to fetch channels');
+    let message = `HTTP ${res.status} ${res.statusText}: Failed to fetch channels`; // 기본 폴백
+
+    try {
+      const data = await res.json();
+
+      if (data?.message) {
+        message = data.message;
+      } else if (data?.error) {
+        message = data.error;
+      }
+    } catch {
+
+    }
+
+    throw new Error(message);
   }
 
   return res.json();
@@ -48,9 +62,22 @@ async function getVoice(guildId: string): Promise<VoiceChannel[]> {
     `http://localhost:3000/api/guilds/${guildId}/voice`,
     { cache: 'no-store' }
   );
-
   if (!res.ok) {
-    throw new Error('Failed to fetch voice channels');
+    let message = `HTTP ${res.status} ${res.statusText}: Failed to fetch voice channels `; // 기본 폴백
+
+    try {
+      const data = await res.json();
+
+      if (data?.message) {
+        message = data.message;
+      } else if (data?.error) {
+        message = data.error;
+      }
+    } catch {
+
+    }
+
+    throw new Error(message);
   }
 
   return res.json();
@@ -63,7 +90,21 @@ async function getConfig(guildId: string): Promise<GuildType> {
   );
 
   if (!res.ok) {
-    throw new Error('Failed to fetch guild config');
+        let message = `HTTP ${res.status} ${res.statusText}: Failed to to fetch guild config `; // 기본 폴백
+
+    try {
+      const data = await res.json();
+
+      if (data?.message) {
+        message = data.message;
+      } else if (data?.error) {
+        message = data.error;
+      }
+    } catch {
+
+    }
+
+    throw new Error(message);
   }
 
   return res.json();
@@ -96,7 +137,6 @@ function resolveChannel(channels: Channel[], channelId?: string | null) {
 
   return {
     label: `${prefix} ${channel.name}`,
-    detail: channel.id,
     empty: false,
   };
 }
@@ -141,7 +181,7 @@ function SettingCard({
   channels,
 }: {
   title: string;
-  description: string;
+  description?: string;
   value?: string | null;
   type: 'channel' | 'message' | 'role';
   channels: Channel[];
@@ -184,7 +224,7 @@ function ArraySection({
   items,
 }: {
   title: string;
-  description: string;
+  description?: string;
   items?: unknown[];
 }) {
   const safeItems = Array.isArray(items) ? items : [];
@@ -216,9 +256,6 @@ function ArraySection({
 
 export default async function GuildPage({ params }: PageProps) {
   const { guildId } = await params;
-  
-  if (guildId != "1372970709730594957")
-    redirect(`/guilds/1372970709730594957`);
 
   if (!(await hasGuildAuth(guildId))) {
     redirect(`/guilds/${guildId}/login`);
@@ -234,46 +271,46 @@ export default async function GuildPage({ params }: PageProps) {
 
   const mainChannelSettings = [
     {
+      key: 'punishment',
       title: '처벌 채널',
-      description: 'punishment',
       value: guildConfig.punishment,
     },
     {
+      key: 'gambling',
       title: '도박 채널',
-      description: 'gambling',
       value: guildConfig.gambling,
     },
     {
+      key: 'command',
       title: '명령어 채널',
-      description: 'command',
       value: guildConfig.command,
     },
     {
+      key: 'slang',
       title: '망언 채널',
-      description: 'slang',
       value: guildConfig.slang,
     },
   ];
 
   const logSettings = [
     {
+      key: 'log.join',
       title: '입장 로그',
-      description: 'log.join',
       value: guildConfig.log?.join,
     },
     {
+      key: 'log.command',
       title: '명령어 로그',
-      description: 'log.command',
       value: guildConfig.log?.command,
     },
     {
+      key: 'log.message',
       title: '메시지 로그',
-      description: 'log.message',
       value: guildConfig.log?.message,
     },
     {
+      key: 'log.voice',
       title: '음성 로그',
-      description: 'log.voice',
       value: guildConfig.log?.voice,
     },
   ];
@@ -311,9 +348,8 @@ export default async function GuildPage({ params }: PageProps) {
           <div className={styles.settingGrid}>
             {mainChannelSettings.map(setting => (
               <SettingCard
-                key={setting.description}
+                key={setting.key}
                 title={setting.title}
-                description={setting.description}
                 value={setting.value}
                 type="channel"
                 channels={channels}
@@ -322,7 +358,6 @@ export default async function GuildPage({ params }: PageProps) {
 
             <SettingCard
               title="기본 역할"
-              description="baseRole"
               value={guildConfig.baseRole}
               type="role"
               channels={channels}
@@ -341,9 +376,8 @@ export default async function GuildPage({ params }: PageProps) {
           <div className={styles.settingGrid}>
             {logSettings.map(setting => (
               <SettingCard
-                key={setting.description}
+                key={setting.key}
                 title={setting.title}
-                description={setting.description}
                 value={setting.value}
                 type="channel"
                 channels={channels}
@@ -363,7 +397,6 @@ export default async function GuildPage({ params }: PageProps) {
           <div className={styles.settingGrid}>
             <SettingCard
               title="음악 채널"
-              description="music.channel"
               value={guildConfig.music?.channel}
               type="channel"
               channels={channels}
@@ -371,7 +404,6 @@ export default async function GuildPage({ params }: PageProps) {
 
             <SettingCard
               title="음악 메시지"
-              description="music.message"
               value={guildConfig.music?.message}
               type="message"
               channels={channels}
@@ -403,14 +435,14 @@ export default async function GuildPage({ params }: PageProps) {
         />
 
         <ArraySection
-          title="비속어 허용 목록"
-          description="slangAvailible"
+          title="비속어 목록"
+          description='비속어로 설정된 목록입니다.'
           items={guildConfig.slangAvailible}
         />
 
         <ArraySection
           title="알람 설정"
-          description="alarm"
+          description='유저 알람에 사용되는 채널입니다'
           items={guildConfig.alarm}
         />
 
@@ -425,7 +457,6 @@ export default async function GuildPage({ params }: PageProps) {
           <div className={styles.settingGrid}>
             <SettingCard
               title="내전 1팀 음성채널"
-              description="civilWar[0]"
               value={guildConfig.civilWar?.[0]}
               type="channel"
               channels={channels}
@@ -433,7 +464,6 @@ export default async function GuildPage({ params }: PageProps) {
 
             <SettingCard
               title="내전 2팀 음성채널"
-              description="civilWar[1]"
               value={guildConfig.civilWar?.[1]}
               type="channel"
               channels={channels}

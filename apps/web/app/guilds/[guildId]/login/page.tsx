@@ -10,9 +10,6 @@ type PageProps = {
 
 export default async function GuildLoginPage({ params }: PageProps) {
   const { guildId } = await params;
-  if (guildId != "1372970709730594957")
-    redirect(`/guilds/1372970709730594957/login`);
-  
 
   return (
     <main className={styles.page}>

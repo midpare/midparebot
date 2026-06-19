@@ -266,8 +266,8 @@ export function startApiServer(client: MidpareClient) {
 
   app.get('/guilds/:guildId/channels', (req, res) => {
     const guild = client.guilds.cache.get(req.params.guildId);
-
     if (!guild) {
+      
       return res.status(404).json({ message: 'Guild not found' });
     }
 
@@ -283,7 +283,6 @@ export function startApiServer(client: MidpareClient) {
             : 'other',
       parentId: channel.parentId,
     }));
-
     res.json(channels);
   });
 

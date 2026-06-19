@@ -22,13 +22,15 @@ export default new Command({
     .setTitle(`${(<GuildMember>interaction.member).displayName}님의 코인 보유 현황`);
     
     for (const element of user.coin) {
-      const apiOptions = {
-        uri: `https://crix-api-endpoint.upbit.com/v1/crix/candles/days/?code=CRIX.UPBIT.${client.coin.get(element.name)}&count=1&to`,
-        method: 'GET',
-        json: true,
-      };
 
-      const coin = await Utils.request(apiOptions);
+
+      const url = `https://crix-api-endpoint.upbit.com/v1/crix/candles/days/?code=CRIX.UPBIT.${client.coin.get(element.name)}&count=1&to`
+      const res = await fetch(url, {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' },
+      })
+      const coin = await res.json();
+
       const persent = Math.round((coin[0].tradePrice / element.money - 1) * 100 * 100) / 100;
       const persentShown = persent < 0 ? persent : '+' + persent;
 

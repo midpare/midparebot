@@ -1,5 +1,4 @@
 import { ButtonInteraction, ChatInputCommandInteraction, GuildMember, StringSelectMenuInteraction } from 'discord.js';
-import request from 'request';
 import fs from 'fs';
 import { CanvasRenderingContext2D, Image } from 'canvas';
 
@@ -27,24 +26,6 @@ export class Utils {
         return true;
     }
     return false
-  }
-
-  public static async request(
-    option: {
-      uri: string;
-      method: string;
-      json: boolean;
-      qs?: object;
-    }
-  ): Promise<any> {
-    return new Promise((resolve, reject) => {
-      request(option, (err, _, body) => {
-        if (err)
-          reject(err);
-        else
-          resolve(body);
-      });
-    });
   }
 
   public static shuffle<T>(arr: Array<T>): Array<T> {

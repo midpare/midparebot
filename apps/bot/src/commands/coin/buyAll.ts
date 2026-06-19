@@ -27,15 +27,14 @@ export default new Command({
       Utils.reply(interaction, '정확한 코인을 입력해주시기바랍니다.');
       return 0;
     }
-    const apiOptions = {
-      uri: `https://crix-api-endpoint.upbit.com/v1/crix/candles/days/?code=CRIX.UPBIT.${coinId}&count=1&to`,
+
+    const url = `https://crix-api-endpoint.upbit.com/v1/crix/candles/days/?code=CRIX.UPBIT.${coinId}&count=1&to`
+    const res = await fetch(url, {
       method: 'GET',
-      json: true,
-    };
-
-    
-    const coin = await Utils.request(apiOptions);
-
+      headers: { 'Content-Type': 'application/json' },
+    })
+    const coin = await res.json();
+  
     const coinMoney = coin[0].tradePrice;
     const count = Math.floor(user.money / coinMoney);
     const money = coinMoney * count;

@@ -55,10 +55,7 @@ async function getConfig(guildId: string): Promise<GuildType> {
 
 export default async function CivilWarPage({ params, searchParams }: PageProps) {
   const { guildId } = await params;
-  
-  if (guildId != "1372970709730594957")
-    redirect(`/guilds/1372970709730594957/civil-war`);
-  
+
   if (!(await hasGuildAuth(guildId))) {
     redirect(`/guilds/${guildId}/login`);
   }

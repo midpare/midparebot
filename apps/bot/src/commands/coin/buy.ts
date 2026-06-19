@@ -35,13 +35,12 @@ export default new Command({
       return 0;
     }
 
-    const apiOptions = {
-      uri: `https://crix-api-endpoint.upbit.com/v1/crix/candles/days/?code=CRIX.UPBIT.${coinId}&count=1&to`,
+    const url = `https://crix-api-endpoint.upbit.com/v1/crix/candles/days/?code=CRIX.UPBIT.${coinId}&count=1&to`
+    const res = await fetch(url, {
       method: 'GET',
-      json: true,
-    };
-
-    const coin = await Utils.request(apiOptions);
+      headers: { 'Content-Type': 'application/json' },
+    })
+    const coin = await res.json();
     
     const count = options.getInteger('수량', true)
 
