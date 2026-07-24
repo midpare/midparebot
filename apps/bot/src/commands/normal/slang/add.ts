@@ -28,8 +28,10 @@ export default new Command({
     const { user: { id }, guildId } = interaction;
     const { id: targetId } = target;
 
-    if (!guildId)
+    if (!guildId) {
+      Utils.reply(interaction, "서버에서 명령어를 실행해주세요.");
       return 0;
+    }
 
     if (id == targetId) {
       Utils.reply(interaction, '자신의 망언을 추가할 수 없습니다.');
@@ -64,10 +66,11 @@ export default new Command({
           .setLabel('망언 확인')
           .setStyle(ButtonStyle.Primary)
       );
-
+      
+      const username = await Utils.getUsername(client, guildId, user.id);
       const embed = new EmbedBuilder()
-        .setTitle(`${user.name}(${user.id})님의 망언`)
-        .setDescription(`아래 버튼을 눌러 '${user.name}'님의 망언을 확인할 수 있습니다.`);
+        .setTitle(`${username}(${user.id})님의 망언`)
+        .setDescription(`아래 버튼을 눌러 '${username}'님의 망언을 확인할 수 있습니다.`);
       channel.send({ embeds: [embed], components: [row] });
     }
 

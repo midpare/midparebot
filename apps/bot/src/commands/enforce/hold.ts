@@ -9,6 +9,10 @@ export default new Command({
   description: '현재 보유한 장비를 확인합니다.',
   execute: async ({ interaction, client }) => {
     const { guildId, user: { id } } = interaction;
+    if (!guildId) {
+      Utils.reply(interaction, "서버에서 명령어를 실행해주세요.");
+      return 0;
+    }
     const user = await client.models.gambling.findOne({ guildId, id });
 
     if (!user.items[0]) {
@@ -25,7 +29,7 @@ export default new Command({
     });
 
     const embed = new EmbedBuilder()
-      .setTitle(`${user.name}님의 장비`)
+      .setTitle(`${interaction.user.displayName}님의 장비`)
       .setDescription(`${items.length}/5개 보유중`)
       .setFields(items);
     

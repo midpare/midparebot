@@ -1,6 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder } from '@discordjs/builders';
 import { ButtonInteraction, ButtonStyle, Colors, EmbedBuilder } from 'discord.js';
 import { Interaction } from '../../managers/Interaction.js';
+import { Utils } from '../../structures/Utils.js';
 
 export default new Interaction<ButtonInteraction, null>({
   name: 'check slang',
@@ -8,8 +9,12 @@ export default new Interaction<ButtonInteraction, null>({
     interaction.deferUpdate();
     
     const { user: { id }, guildId } = interaction;
+    if (!guildId) {
+      Utils.reply(interaction, "서버에서 명령어를 실행해주세요.");
+      return;
+    }
+
     const guild = await client.models.guild.findOne({ id: guildId });
-  
     const row = new ActionRowBuilder<ButtonBuilder>().setComponents(
       new ButtonBuilder()
         .setCustomId('delete dm message')
@@ -27,14 +32,18 @@ export default new Interaction<ButtonInteraction, null>({
     }
     
     const targetId = interaction.message.embeds[0].data.title?.split('(')[1]?.split(')')[0];
+    if (!targetId) {
+      return;
+    }
     const user = await client.models.config.findOne({ id: targetId, guildId });
     
     for (let i = 0; i < user.slangs.length; i++) {
       user.slangs[i] = `${i + 1}. ${user.slangs[i]}`;
     }
 
+    const username = Utils.getUsername(client, guildId, targetId);
     const embed = new EmbedBuilder()
-      .setTitle(`${user.name}(${user.id})님의 망언`)
+      .setTitle(`${username}(${user.id})님의 망언`)
       .setDescription(user.slangs.join('\n'));
     
     interaction.user.send({ embeds: [embed], components: [row] });

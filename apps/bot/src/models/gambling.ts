@@ -3,7 +3,6 @@ import { Model } from '../managers/Model.js';
 
 export interface GamblingType {
   id: string;
-  name: string;
   guildId: string;
   dailyDate: string;
   money: number;
@@ -23,7 +22,6 @@ export interface GamblingType {
 
 const gamblingInfo = new Schema<GamblingType>({
   id: String,
-  name: String,
   guildId: String,
   dailyDate: { type: String, default: '0' },
   money: { type: Number, default: 0 },

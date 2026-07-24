@@ -4,7 +4,6 @@ import { Model } from '../managers/Model.js';
 
 interface ConfigType {
   id: Snowflake;
-  name: string;
   guildId: Snowflake;
   slangs: [string];
   warning: number;
@@ -14,7 +13,6 @@ interface ConfigType {
 
 const configInfo = new Schema<ConfigType>({
   id: String,
-  name: String,
   guildId: String,
   slangs: [String],
   warning: { type: Number, default: 0 },

@@ -25,6 +25,10 @@ export default new Command({
   ],
   execute: async ({ interaction, options, client }) => {
     const { guildId, user: { id } } = interaction;
+    if (!guildId) {
+      Utils.reply(interaction, "서버에서 명령어를 실행해주세요.");
+      return 0;
+    }
     const user = await client.models.gambling.findOne({ id, guildId });
 
     const target = options.getMember('유저');
@@ -47,9 +51,11 @@ export default new Command({
       return 0;
     }
 
+    const targetUsername = await Utils.getUsername(client, guildId, id);
     (await client.models.gambling.updateOne({ id, guildId }, { $inc: { money: -money } })).matchedCount;
     (await client.models.gambling.updateOne({ id: target.id, guildId: target.guild.id }, { $inc: { money: money } })).matchedCount;
-    interaction.reply(`성공적으로 ${targetUser.name}님에게 ${money.toLocaleString()}원을 송금했습니다!`);
+
+    interaction.reply(`성공적으로 ${targetUsername}님에게 ${money.toLocaleString()}원을 송금했습니다!`);
     
     return 1;
   },

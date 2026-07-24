@@ -1,5 +1,6 @@
 import { ApplicationCommandOptionType, EmbedBuilder } from 'discord.js';
 import { Command } from '../../managers/Command.js';
+import { Utils } from '../../structures/Utils.js';
 
 export default new Command({
   name: '랭킹',
@@ -26,8 +27,13 @@ export default new Command({
       },
   ],
   execute: async ({ interaction, options, client }) => {
-    const { guildId } = interaction
-     
+    const { guildId } = interaction;
+
+    if (!guildId) {
+      Utils.reply(interaction, "서버에서 명령어를 실행해주세요.");
+      return 0;
+    }
+    
     const range = options.getString('범위');
     const embed = new EmbedBuilder()
     .setTitle('랭킹')
@@ -36,13 +42,15 @@ export default new Command({
       const users = await client.models.gambling.find({ money: { $gt: 0 }, guildId }).sort({ money: -1 });
 
       for (const user of users) {
-        embed.addFields({ name: user.name, value: `${user.money.toLocaleString()}원`, inline: false });
+        const displayName = await Utils.getUsername(client, guildId, user.id);
+        embed.addFields({ name: displayName, value: `${user.money.toLocaleString()}원`, inline: false });
       }
     } else if (range == '전체') {
       const users = await client.models.gambling.find({ money: { $gt: 0 } }).sort({ money: -1 });
 
       for (const user of users) {
-        embed.addFields({ name: user.name, value: `${user.money.toLocaleString()}원`, inline: false });
+        const displayName = await Utils.getUsername(client, guildId, user.id);
+        embed.addFields({ name: displayName, value: `${user.money.toLocaleString()}원`, inline: false });
       }
     }
     interaction.reply({ embeds: [embed] });

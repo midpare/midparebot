@@ -1,114 +1,16 @@
-import { GuildType } from '@midparebot/db';
 import { redirect } from 'next/navigation';
 import { hasGuildAuth } from '@/lib/guildAuth';
 import styles from './page.module.css';
 import CivilWarPanel from './CivilWarPanel';
-
-type Channel = {
-  id: string;
-  name: string;
-  type: number;
-  typeName: 'text' | 'voice' | 'other';
-  parentId: string | null;
-};
-
-type VoiceChannel = {
-  id: string;
-  name: string;
-  members: {
-    id: string;
-    displayName: string;
-    username: string;
-    avatarURL: string;
-    bot: boolean;
-  }[];
-};
+import { getVoice } from '@/lib/voice';
+import { getConfig } from '@/lib/config';
+import { Channel, getChannels } from '@/lib/channel';
 
 type PageProps = {
   params: Promise<{
     guildId: string;
   }>;
 };
-
-async function getChannels(guildId: string): Promise<Channel[]> {
-  const res = await fetch(
-    `http://localhost:3000/api/guilds/${guildId}/channels`,
-    { cache: 'no-store' }
-  );
-
-  if (!res.ok) {
-    let message = `HTTP ${res.status} ${res.statusText}: Failed to fetch channels`; // 기본 폴백
-
-    try {
-      const data = await res.json();
-
-      if (data?.message) {
-        message = data.message;
-      } else if (data?.error) {
-        message = data.error;
-      }
-    } catch {
-
-    }
-
-    throw new Error(message);
-  }
-
-  return res.json();
-}
-
-async function getVoice(guildId: string): Promise<VoiceChannel[]> {
-  const res = await fetch(
-    `http://localhost:3000/api/guilds/${guildId}/voice`,
-    { cache: 'no-store' }
-  );
-  if (!res.ok) {
-    let message = `HTTP ${res.status} ${res.statusText}: Failed to fetch voice channels `; // 기본 폴백
-
-    try {
-      const data = await res.json();
-
-      if (data?.message) {
-        message = data.message;
-      } else if (data?.error) {
-        message = data.error;
-      }
-    } catch {
-
-    }
-
-    throw new Error(message);
-  }
-
-  return res.json();
-}
-
-async function getConfig(guildId: string): Promise<GuildType> {
-  const res = await fetch(
-    `http://localhost:3000/api/guilds/${guildId}/config`,
-    { cache: 'no-store' }
-  );
-
-  if (!res.ok) {
-        let message = `HTTP ${res.status} ${res.statusText}: Failed to to fetch guild config `; // 기본 폴백
-
-    try {
-      const data = await res.json();
-
-      if (data?.message) {
-        message = data.message;
-      } else if (data?.error) {
-        message = data.error;
-      }
-    } catch {
-
-    }
-
-    throw new Error(message);
-  }
-
-  return res.json();
-}
 
 function isUnset(value?: string | null) {
   return !value || value === '0';

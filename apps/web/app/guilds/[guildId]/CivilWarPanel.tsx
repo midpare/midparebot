@@ -33,7 +33,7 @@ export default function CivilWarPanel({ guildId, voiceChannels }: Props) {
 
   const selectableMembers = selectedChannel?.members.filter(member => !member.bot) ?? [];
 
-  const canStartCivilWar = !!selectedChannel;
+  const canStartCivilWar = !!selectedChannel && selectableMembers.length >= 2;
   const canCreateTeams = selectedMemberIds.length >= 2;
 
   function selectVoiceChannel(channelId: string) {
@@ -42,13 +42,7 @@ export default function CivilWarPanel({ guildId, voiceChannels }: Props) {
   }
 
   function openMemberSelectModal() {
-    if (!selectedChannel) return;
-
-    setSelectedMemberIds(selectedChannel.members
-      .filter(member => !member.bot)
-      .map(member => member.id)
-    );
-
+    setSelectedMemberIds(selectableMembers.map(member => member.id));
     setIsModalOpen(true);
   }
 
@@ -71,9 +65,7 @@ export default function CivilWarPanel({ guildId, voiceChannels }: Props) {
     });
 
     window.open(
-      `/guilds/${guildId}/civil-war?${query.toString()}`,
-      '_blank',
-      'noopener,noreferrer'
+      `/guilds/${guildId}/civil-war`
     );
 
     setIsModalOpen(false);
@@ -96,7 +88,7 @@ export default function CivilWarPanel({ guildId, voiceChannels }: Props) {
           내전시작
         </button>
       </div>
-
+ q  
       <div className={styles.voiceList}>
         {voiceChannels.map(channel => {
           const selected = channel.id === selectedChannelId;
@@ -108,7 +100,7 @@ export default function CivilWarPanel({ guildId, voiceChannels }: Props) {
               className={`${styles.voiceCardButton} ${
                 selected ? styles.voiceCardSelected : ''
               }`}
-              onClick={() => selectVoiceChannel(channel.id)}
+              onClick={() => selectVoiceChannel(channel.id )}
             >
               <div className={styles.voiceHeader}>
                 <strong>🔊 {channel.name}</strong>
@@ -156,39 +148,33 @@ export default function CivilWarPanel({ guildId, voiceChannels }: Props) {
               </button>
             </div>
 
-            {selectableMembers.length === 0 ? (
-              <p className={styles.emptyText}>
-                선택할 수 있는 유저가 없습니다.
-              </p>
-            ) : (
-              <div className={styles.selectMemberList}>
-                {selectableMembers.map(member => {
-                  const checked = selectedMemberIds.includes(member.id);
+            <div className={styles.selectMemberList}>
+              {selectableMembers.map(member => {
+                const checked = selectedMemberIds.includes(member.id);
 
-                  return (
-                    <label
-                      key={member.id}
-                      className={`${styles.selectMemberRow} ${
-                        checked ? styles.selectMemberRowActive : ''
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleMember(member.id)}
-                      />
+                return (
+                  <label
+                    key={member.id}
+                    className={`${styles.selectMemberRow} ${
+                      checked ? styles.selectMemberRowActive : ''
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleMember(member.id)}
+                    />
 
-                      <img src={member.avatarURL} alt="" />
+                    <img src={member.avatarURL} alt="" />
 
-                      <div>
-                        <strong>{member.displayName}</strong>
-                        <span>@{member.username}</span>
-                      </div>
-                    </label>
-                  );
-                })}
-              </div>
-            )}
+                    <div>
+                      <strong>{member.displayName}</strong>
+                      <span>@{member.username}</span>
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
 
             <div className={styles.modalFooter}>
               <span>{selectedMemberIds.length}명 선택됨</span>

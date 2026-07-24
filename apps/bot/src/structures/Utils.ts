@@ -1,6 +1,7 @@
-import { ButtonInteraction, ChatInputCommandInteraction, GuildMember, StringSelectMenuInteraction } from 'discord.js';
+import { ButtonInteraction, ChatInputCommandInteraction, GuildMember, Snowflake, StringSelectMenuInteraction } from 'discord.js';
 import fs from 'fs';
 import { CanvasRenderingContext2D, Image } from 'canvas';
+import { MidpareClient } from './Client.js';
 
 export class Utils {
   public static dateCal(date: Date, days: number): string {
@@ -133,5 +134,12 @@ export class Utils {
     image.src = buffer;
 
     return image;
+  }
+
+  public static async getUsername(client: MidpareClient, guildId: Snowflake, userId: Snowflake) {
+    const guild = await client.guilds.fetch(guildId);
+    const member = await guild.members.fetch(userId);
+
+    return member.displayName;
   }
 }
