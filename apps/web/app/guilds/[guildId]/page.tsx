@@ -1,10 +1,11 @@
 import { redirect } from 'next/navigation';
 import { hasGuildAuth } from '@/lib/guildAuth';
 import styles from './page.module.css';
-import CivilWarPanel from './CivilWarPanel';
+import MatchPanel from './matchPanel';
 import { getVoice } from '@/lib/voice';
 import { getConfig } from '@/lib/config';
-import { Channel, getChannels } from '@/lib/channel';
+import { Channel } from '@/types/channel';
+import { getChannels } from '@/lib/channel';
 
 type PageProps = {
   params: Promise<{
@@ -223,7 +224,6 @@ export default async function GuildPage({ params }: PageProps) {
         <div>
           <p className={styles.eyebrow}>MIDPARE BOT DASHBOARD</p>
           <h1>{guildConfig.name}</h1>
-          <p className={styles.guildId}>Guild ID: {guildConfig.id}</p>
         </div>
 
         <div className={styles.heroStats}>
@@ -331,7 +331,7 @@ export default async function GuildPage({ params }: PageProps) {
           </div>
         </section>
 
-        <CivilWarPanel
+        <MatchPanel
           guildId={guildId}
           voiceChannels={voiceChannels}
         />

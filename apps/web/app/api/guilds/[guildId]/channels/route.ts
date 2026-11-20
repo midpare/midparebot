@@ -4,7 +4,6 @@ type Params = {
   }>;
 };
 
-
 export async function GET(req: Request, { params }: Params) {
   const { guildId } = await params;
 

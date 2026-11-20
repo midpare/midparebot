@@ -2,27 +2,14 @@
 
 import { useMemo, useState } from 'react';
 import styles from './page.module.css';
-
-type VoiceMember = {
-  id: string;
-  displayName: string;
-  username: string;
-  avatarURL: string;
-  bot: boolean;
-};
-
-type VoiceChannel = {
-  id: string;
-  name: string;
-  members: VoiceMember[];
-};
+import { VoiceChannel, VoiceMember } from '@/types/voice';
 
 type Props = {
   guildId: string;
   voiceChannels: VoiceChannel[];
 };
 
-export default function CivilWarPanel({ guildId, voiceChannels }: Props) {
+export default function MatchPanel({ guildId, voiceChannels }: Props) {
   const [selectedChannelId, setSelectedChannelId] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
@@ -32,27 +19,22 @@ export default function CivilWarPanel({ guildId, voiceChannels }: Props) {
   }, [voiceChannels, selectedChannelId]);
 
   const selectableMembers = selectedChannel?.members.filter(member => !member.bot) ?? [];
-
-  const canStartCivilWar = !!selectedChannel && selectableMembers.length >= 2;
   const canCreateTeams = selectedMemberIds.length >= 2;
 
-  function selectVoiceChannel(channelId: string) {
+  function openMemberSelectModal(channelId: string) {
+    const channel = voiceChannels.find(channel => channel.id === channelId);
+    if (!channel) return;
+    
+    const members = channel.members.filter(member => !member.bot) ?? [];
+    
     setSelectedChannelId(channelId);
-    setSelectedMemberIds([]);
-  }
-
-  function openMemberSelectModal() {
-    setSelectedMemberIds(selectableMembers.map(member => member.id));
+    setSelectedMemberIds(members.map(member => member.id));
     setIsModalOpen(true);
   }
 
   function toggleMember(memberId: string) {
     setSelectedMemberIds(prev => {
-      if (prev.includes(memberId)) {
-        return prev.filter(id => id !== memberId);
-      }
-
-      return [...prev, memberId];
+      return prev.includes(memberId) ? prev.filter(id => id !== memberId) : [...prev, memberId];
     });
   }
 
@@ -65,7 +47,7 @@ export default function CivilWarPanel({ guildId, voiceChannels }: Props) {
     });
 
     window.open(
-      `/guilds/${guildId}/civil-war`
+      `/guilds/${guildId}/match`
     );
 
     setIsModalOpen(false);
@@ -78,17 +60,7 @@ export default function CivilWarPanel({ guildId, voiceChannels }: Props) {
           <h2>음성 채팅방</h2>
           <p>내전을 시작할 음성채널을 선택하세요.</p>
         </div>
-
-        <button
-          type="button"
-          className={styles.primaryButton}
-          disabled={!canStartCivilWar}
-          onClick={openMemberSelectModal}
-        >
-          내전시작
-        </button>
       </div>
- q  
       <div className={styles.voiceList}>
         {voiceChannels.map(channel => {
           const selected = channel.id === selectedChannelId;
@@ -100,7 +72,7 @@ export default function CivilWarPanel({ guildId, voiceChannels }: Props) {
               className={`${styles.voiceCardButton} ${
                 selected ? styles.voiceCardSelected : ''
               }`}
-              onClick={() => selectVoiceChannel(channel.id )}
+              onClick={() => openMemberSelectModal(channel.id)}
             >
               <div className={styles.voiceHeader}>
                 <strong>🔊 {channel.name}</strong>
@@ -115,11 +87,7 @@ export default function CivilWarPanel({ guildId, voiceChannels }: Props) {
                     <li key={member.id}>
                       <img src={member.avatarURL} alt="" />
                       <div>
-                        <strong>{member.displayName}</strong>
-                        <span>
-                          @{member.username}
-                          {member.bot ? ' · BOT' : ''}
-                        </span>
+                        <strong>{member.displayName}</strong>        
                       </div>
                     </li>
                   ))}

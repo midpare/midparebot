@@ -1,10 +1,4 @@
-export type Channel = {
-  id: string;
-  name: string;
-  type: number;
-  typeName: 'text' | 'voice' | 'other';
-  parentId: string | null;
-};
+import { Channel } from "@/types/channel";
 
 export async function getChannels(guildId: string): Promise<Channel[]> {
   const res = await fetch(

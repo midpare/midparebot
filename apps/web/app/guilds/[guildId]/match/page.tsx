@@ -10,7 +10,7 @@ type PageProps = {
   }>;
 };
 
-export default async function CivilWarPage({ params }: PageProps) {
+export default async function matchPage({ params }: PageProps) {
   const { guildId } = await params;
 
   if (!(await hasGuildAuth(guildId))) {

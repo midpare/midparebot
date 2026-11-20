@@ -9,10 +9,20 @@ type Params = {
 export async function POST(req: Request, { params }: Params) {
   const { guildId } = await params;
   const body = await req.json();
-  console.log(body);
+
+  const botApiUrl = process.env.BOT_API_URL;
+
+  if (!botApiUrl) {
+    return NextResponse.json(
+      {
+        message: 'BOT_API_URL이 설정되지 않았습니다.',
+      },
+      { status: 500 }
+    );
+  }
 
   const res = await fetch(
-    `${process.env.BOT_API_URL}/guilds/${guildId}/civil-war/move`,
+    `${botApiUrl}/guilds/${guildId}/match/end`,
     {
       method: 'POST',
       headers: {
@@ -22,7 +32,6 @@ export async function POST(req: Request, { params }: Params) {
     }
   );
 
-  console.log()
   const data = await res.json();
 
   return NextResponse.json(data, {

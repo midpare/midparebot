@@ -1,16 +1,4 @@
-export type VoiceMember = {
-  id: string;
-  displayName: string;
-  username: string;
-  avatarURL: string;
-  bot: boolean;
-};
-
-export type VoiceChannel = {
-  id: string;
-  name: string;
-  members: VoiceMember[];
-};
+import { VoiceChannel } from "@/types/voice";
 
 export async function getVoice(guildId: string): Promise<VoiceChannel[]> {
   const res = await fetch(
