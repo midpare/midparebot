@@ -3,6 +3,7 @@
 import styles from '../page.module.css';
 import type { ChannelSelection } from '../useChannelSelection';
 import MatchIcon from './MatchIcon';
+import ChannelSelect from './ChannelSelect';
 
 type SetupPanelProps = {
   selection: ChannelSelection;
@@ -47,16 +48,15 @@ export default function SetupPanel({ selection, originChannelName, locked, hasBo
       <div id="setup-content" className={styles.editBody} hidden={!expanded}>
         <div className={styles.editGrid}>
           <div>
-            <label className={styles.field}>
-              <span><MatchIcon name="voice" /> 음성채팅방</span>
-              <select value={channelId} disabled={locked || refreshing} onChange={event => selectChannel(event.target.value)}>
-                {channels.length === 0 && <option value="0">사용 가능한 채널이 없습니다</option>}
-                {channels.map(channel => (
-                  <option key={channel.id} value={channel.id}>{channel.name} ({channel.members.filter(member => !member.bot).length}명)</option>
-                ))}
-              </select>
-            </label>
-            <p className={styles.fieldHint}>같이 플레이할 참가자를 선택하세요.<br />봇은 참가자 목록에서 제외됩니다.</p>
+            {expanded && (
+              <ChannelSelect
+                key={locked || refreshing ? 'disabled' : 'enabled'}
+                channels={channels}
+                value={channelId}
+                disabled={locked || refreshing}
+                onChange={selectChannel}
+              />
+            )}
           </div>
           <div className={styles.memberPicker}>
             <div className={styles.memberPickerHeader}>

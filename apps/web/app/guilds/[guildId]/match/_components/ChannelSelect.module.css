@@ -1,0 +1,127 @@
+.root {
+  position: relative;
+  min-width: 0;
+  margin-bottom: 8px;
+  color: var(--text, #edf2f1);
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+  font-size: 12px;
+  font-weight: 650;
+  color: #d7e0eb;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted, #97a5b8);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.status[data-online='true'] { color: var(--lime, #c8ef81); }
+.dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 60px;
+  padding: 9px 11px;
+  border: 1px solid #354154;
+  border-radius: 10px;
+  background: var(--panel-deep, #0e151e);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.trigger:not(:disabled):hover { background: #1b2532; border-color: #536174; }
+.trigger[aria-expanded='true'] {
+  border-color: var(--lime, #c8ef81);
+  box-shadow: 0 0 0 3px rgb(200 239 129 / 8%);
+}
+.trigger:disabled { opacity: .55; cursor: not-allowed; }
+.channelIcon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: #1b2b43;
+  color: var(--lime);
+}
+.channelIcon svg { width: 19px; height: 19px; }
+.triggerCopy { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.triggerCopy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 650; }
+.triggerCopy > span { color: var(--muted, #97a5b8); font-size: 11px; }
+.chevron { width: 16px; height: 16px; flex-shrink: 0; color: var(--muted, #97a5b8); transition: transform 150ms ease; }
+.trigger[aria-expanded='true'] .chevron { transform: rotate(180deg); }
+
+/* Keep the list in normal flow so the existing clipped setup card never hides it. */
+.dropdown {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+
+  padding: 5px;
+  border: 1px solid #354154;
+  border-radius: 10px;
+  background: var(--panel-raised, #171f2b);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 40%);
+
+  animation: reveal 130ms ease-out;
+}
+.dropdownHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 8px 9px;
+  color: var(--muted, #97a5b8);
+  font-size: 10px;
+  font-weight: 600;
+}
+.dropdownHeader > span:last-child { white-space: nowrap; }
+.list { display: grid; gap: 3px; max-height: 240px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #435164 transparent; }
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 43px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--text, #edf2f1);
+  font-size: 12px;
+  cursor: pointer;
+}
+.option[aria-selected='true'] { background:#1b2b43; color: var(--lime, #c8ef81); }
+.option[data-active='true'] { border-color: #536174; background: #253142; }
+.option[aria-selected='true'][data-active='true'] { border-color: #354f77; background: #1b2b43; }
+.optionVoice { width: 16px; height: 16px; flex-shrink: 0; color: var(--muted, #97a5b8); }
+.option[aria-selected='true'] .optionVoice { color: inherit; }
+.optionName { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+.optionCount { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; color: var(--muted, #97a5b8); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.optionCount svg { width: 13px; height: 13px; }
+.check { display: grid; place-items: center; flex: 0 0 14px; color: var(--lime, #c8ef81); }
+.check svg { width: 14px; height: 14px; }
+@keyframes reveal { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .dropdown { animation: none; } .trigger, .chevron { transition: none; } }

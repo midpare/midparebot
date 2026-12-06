@@ -160,6 +160,9 @@ function ArraySection({
 export default async function GuildPage({ params }: PageProps) {
   const { guildId } = await params;
 
+  
+  redirect(`/guilds/${guildId}/match`);
+
   if (!(await hasGuildAuth(guildId))) {
     redirect(`/guilds/${guildId}/login`);
   }

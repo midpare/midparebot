@@ -199,7 +199,6 @@ export default function TeamBuilder({ guildId, voiceChannels, team1ChannelId, te
           <div>
             <p className={styles.eyebrow}>YOUR TEAM. YOUR GAME.</p>
             <h1>내전 팀 편성 <span className={styles.phaseBadge} data-phase={phase}>{phaseLabel}</span></h1>
-            <p className={styles.subText}><MatchIcon name="voice" /> {selection.channelNameOf(hasBoard ? originChannelId : selection.channelId)} <span>·</span> 함께할 팀을 한눈에 구성하세요.</p>
           </div>
           <div className={styles.heroActions}>
             <div className={styles.statBox}>
@@ -262,14 +261,8 @@ export default function TeamBuilder({ guildId, voiceChannels, team1ChannelId, te
           <section className={styles.emptyPanel}>
             <span className={styles.emptyIcon}><MatchIcon name="grid" /></span>
             <p className={styles.eyebrow}>READY WHEN YOU ARE</p>
-            <h2>오늘의 팀을 만들어 볼까요?</h2>
-            <p>위에서 참가자를 선택하고 편성을 시작하세요.<br />라인별 후보를 모아 추첨하거나, 직접 팀에 배정할 수 있습니다.</p>
-            <div className={styles.emptySteps}>
-              <span>참가자 선택</span>
-              <MatchIcon name="arrowRight" />
-              <span>라인 배정</span><MatchIcon name="arrowRight" />
-              <span>팀 확정</span>
-            </div>
+            <h2>참가자를 선택해주세요.</h2>
+            <p>위에서 참가자를 선택하고 편성을 시작하세요.</p>
           </section>
         ) : (
           <>

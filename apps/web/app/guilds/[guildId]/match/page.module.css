@@ -8,7 +8,7 @@
   --text: #edf2f1;
   --muted: #97a5b8;
   --subtle: #7f8fa5;
-  --lime: #c8ef81;
+  --lime: #82aaff;
   --cyan: #72d5e8;
   --coral: #f5a38d;
   min-height: 100vh;
@@ -225,9 +225,8 @@
   gap: 6px;
   min-height: 25px;
   padding: 3px 9px;
-  border: 1px solid #344237;
+  border: 1px solid #354f77;
   border-radius: 6px;
-  background: #1a281e;
   color: var(--lime);
   font-size: 11px;
   font-weight: 650;
@@ -237,7 +236,6 @@
 }
 
 .phaseBadge[data-phase="setup"] {
-  background: var(--panel-raised);
   border-color: var(--line);
   color: var(--muted);
 }
@@ -323,12 +321,12 @@
 .step[data-state="current"] .stepNumber {
   border-color: var(--lime);
   background: var(--lime);
-  color: #1c2915;
+  color: #1b2b43;
 }
 
 .step[data-state="complete"] .stepNumber {
-  border-color: #435237;
-  background: #1e2b1b;
+  border-color: #354f77;
+  background: #1b2b43;
   color: var(--lime);
 }
 
@@ -370,7 +368,7 @@
 
 .editCard {
   margin-bottom: 24px;
-  overflow: hidden;
+  overflow: visible;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--panel-bg);
@@ -418,9 +416,9 @@
   flex: 0 0 auto;
   min-width: 30px;
   height: 30px;
-  border: 1px solid #34413f;
+  border: 1px solid #354f77;
   border-radius: 8px;
-  background: #1e2a24;
+  background: #1b2b43;
   color: var(--lime);
   font-size: 11px;
   font-weight: 750;
@@ -495,33 +493,113 @@
   font-weight: 650;
 }
 
-.field select {
-  width: 100%;
-  height: 44px;
-  flex: 0 0 44px;
-  padding: 0 12px;
+.channelLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.channelStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--lime);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 8px rgba(200, 239, 129, 0.3);
+}
+
+.channelSelect {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
   border: 1px solid #354154;
+  border-radius: 10px;
+  background: var(--panel-raised);
+  transition:
+    border-color 150ms ease,
+    background 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.channelSelect:hover {
+  border-color: #536174;
+  background: #1d2835;
+}
+
+.channelSelect:focus-within {
+  border-color: var(--lime);
+  box-shadow: 0 0 0 3px rgba(200, 239, 129, 0.08);
+}
+
+.channelIcon {
+  position: absolute;
+  left: 10px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
   border-radius: 8px;
-  background: var(--panel-deep);
+  background: rgba(200, 239, 129, 0.1);
+  color: var(--lime);
+  pointer-events: none;
+}
+
+.field select {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+  padding: 0 36px 0 56px;
+  border: none;
+  border-radius: inherit;
+  outline: none;
+  background: transparent;
   color: var(--text);
-  font-size: 13px;
-  font-weight: 550;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
   cursor: pointer;
 }
 
-.field select:disabled {
-  color: var(--subtle);
+.field select:focus-visible {
+  outline: none;
+}
+
+.field select option {
+  background: var(--panel-raised);
+  color: var(--text);
+}
+
+.channelChevron {
+  position: absolute;
+  right: 12px;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.channelSelect:has(select:disabled) {
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 .fieldHint {
-  margin: 1px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 11px;
-  font-weight: 400;
   line-height: 1.7;
 }
-
 .memberPicker {
   min-width: 0;
 }
@@ -587,13 +665,13 @@
 }
 
 .memberCheckRow:has(input:checked) {
-  border-color: #3a4b35;
-  background: #1c271d;
-  color: #e2eddb;
+  border-color: #354f77;
+  background: #1b2b43;
+  color: #e1ebff;
 }
 
 .memberCheckRow:hover {
-  border-color: #516144;
+  border-color: #587ab0;
 }
 
 .memberCheckRow:has(input:disabled) {
@@ -714,11 +792,11 @@
 }
 
 .boardLegend [data-team="team1"] {
-  color: var(--cyan);
+  color: #2023ec;
 }
 
 .boardLegend [data-team="team2"] {
-  color: var(--coral);
+  color: #ce2600;
 }
 
 .board {
@@ -748,19 +826,19 @@
 }
 
 .column[data-team="team1"] {
-  --team-accent: var(--cyan);
-  --team-tint: #13252e;
+  --team-accent: #2023ec;
+  --team-tint: #131d4b;
   --team-border: #294653;
   grid-area: team1;
-  border-top: 2px solid #609eaf;
+  border-top: 2px solid #2023ec;
 }
 
 .column[data-team="team2"] {
-  --team-accent: var(--coral);
-  --team-tint: #2c2021;
+  --team-accent: #ce2600;
+  --team-tint: #5c2026;
   --team-border: #50363a;
   grid-area: team2;
-  border-top: 2px solid #af7d72;
+  border-top: 2px solid #ce2600;
 }
 
 .column[data-kind="bench"] {
@@ -807,6 +885,14 @@
   font-weight: 650;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+
+.column[data-team="team1"] .columnKicker {
+  color: #0d6dfc
+}
+
+.column[data-team="team2"] .columnKicker {
+  color: #ce2600
 }
 
 .countBadge,
@@ -885,8 +971,8 @@
 }
 
 .roleSlot[data-filled="true"] {
-  border-color: var(--team-border, #34423b);
-  background: var(--team-tint, #162018);
+  border-color: var(--team-border, #354f77);
+  background: var(--team-tint, #1b2b43);
 }
 
 .roleSlot:focus-within,
@@ -984,7 +1070,7 @@
   scrollbar-color: #3a495d transparent;
 }
 
-.poolMembers > .slotHint {
+poolMembers > .slotHint {
   min-height: 34px;
 }
 
@@ -1048,9 +1134,19 @@
   transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
 }
 
-.memberCard:hover {
-  border-color: #586b64;
-  background: #1c2832;
+.column[data-team="team1"] .memberCard:hover {
+  border-color:#1b2b43;
+  background: #1b2b43;
+}
+
+.column[data-team="team2"] .memberCard:hover {
+  border-color: #612d34;
+  background: #612d34;
+}
+
+.column[data-kind="pool"] .memberCard:hover {
+  border-color: #354f77;
+  background: #0c192c;
 }
 
 .memberCard:active {
@@ -1218,10 +1314,16 @@
   white-space: nowrap;
 }
 
-.quickActions button:hover:not(:disabled) {
-  border-color: #6b8163;
-  background: #243225;
+.column[data-team="team1"] .quickActions button:hover:not(:disabled) {
+  border-color: #354f77;
+  background: #1b2b43;
   color: var(--lime);
+}
+
+.column[data-team="team2"] .quickActions button:hover:not(:disabled) {
+  border-color: #af3213;
+  background: #50342d;
+  color: #af3213;
 }
 
 .quickActions button .icon {
@@ -1286,9 +1388,9 @@
   width: 54px;
   height: 54px;
   margin-bottom: 18px;
-  border: 1px solid #354538;
+  border: 1px solid #354f77;
   border-radius: 14px;
-  background: #1c2a21;
+  background: #1b2b43;
   color: var(--lime);
 }
 
@@ -1345,9 +1447,9 @@
   gap: 13px;
   margin-top: 22px;
   padding: 15px 18px;
-  border: 1px solid #394638;
+  border: 1px solid var(--line);
   border-radius: 11px;
-  background: rgba(19, 27, 34, 0.96);
+  background: var(--panel-bg);
   box-shadow: 0 8px 26px rgba(0, 0, 0, 0.22);
   backdrop-filter: blur(14px);
 }
@@ -1428,12 +1530,12 @@
 .primaryButton {
   border-color: var(--lime);
   background: var(--lime);
-  color: #1b2913;
+  color: #10213e;
 }
 
 .primaryButton:hover:not(:disabled) {
-  border-color: #dcf5b1;
-  background: #dcf5b1;
+  border-color: #a9c5ff;
+  background: #a9c5ff;
 }
 
 .secondaryButton,
