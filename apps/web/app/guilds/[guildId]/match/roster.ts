@@ -1,3 +1,4 @@
+import { shuffle } from '@/lib/utils';
 import { VoiceMember } from '@/types/voice';
 /* ── 라인 ─────────────────────────────────────────── */
 
@@ -28,31 +29,41 @@ export function opponentOf(team: TeamKey): TeamKey {
   return team === 'team1' ? 'team2' : 'team1';
 }
 
-/* ── 편성판 ───────────────────────────────────────── */
-
-/** 한 팀의 라인별 자리. null이면 빈 자리입니다. */
 export type Roster = Record<Role, VoiceMember | null>;
 
-/** 편성판 전체. 아직 라인을 못 받은 사람은 unassigned에 있습니다. */
+
+export type LinePool = Record<Role, VoiceMember[]>
+
 export type Board = {
   unassigned: VoiceMember[];
+  linePool: LinePool;
   team1: Roster;
   team2: Roster;
+  bench: VoiceMember[];
+};
+
+export type DrawResult = {
+  team1: Roster;
+  team2: Roster;
+  bench: VoiceMember[];
 };
 
 export function createEmptyRoster(): Roster {
   return { top: null, jungle: null, mid: null, adc: null, support: null };
 }
 
+export function createEmptyLinePool(): LinePool {
+  return { top: [], jungle: [], mid: [], adc: [], support: [] };
+}
 export function createBoard(members: VoiceMember[] = []): Board {
   return {
     unassigned: members,
+    linePool: createEmptyLinePool(),
     team1: createEmptyRoster(),
     team2: createEmptyRoster(),
-  };
+    bench: [],
+  };  
 }
-
-/* ── 조회 ─────────────────────────────────────────── */
 
 export function rosterMembers(roster: Roster): VoiceMember[] {
   return ROLES.map(role => roster[role]).filter(
@@ -71,15 +82,47 @@ export function isRosterFull(roster: Roster): boolean {
 export function allMembers(board: Board): VoiceMember[] {
   return [
     ...board.unassigned,
+    ...ROLES.flatMap(role => board.linePool[role]),
     ...rosterMembers(board.team1),
     ...rosterMembers(board.team2),
+    ...board.bench,
   ];
 }
 
+export function createDrawResult(linePool: LinePool): DrawResult {
+  const team1 = createEmptyRoster();
+  const team2 = createEmptyRoster();
+  const bench: VoiceMember[] = [];
+
+  for (const role of ROLES) {
+    const candidates = [...linePool[role]];
+
+    if (candidates.length === 0) {
+      continue;
+    }
+
+    if (candidates.length === 1) {
+      team1[role] = candidates[0] ?? null;
+      continue;
+    }
+
+    const firstIndex = Math.floor(Math.random() * candidates.length);
+    team1[role] = candidates.splice(firstIndex, 1)[0] ?? null;
+
+    const secondIndex = Math.floor(Math.random() * candidates.length);
+    team2[role] = candidates.splice(secondIndex, 1)[0] ?? null;
+
+    bench.push(...candidates);
+  }
+  return { team1, team2, bench: shuffle(bench) };
+}
 /* ── 상태 전이 ────────────────────────────────────── */
 
 export type BoardAction =
   | { type: 'load'; members: VoiceMember[] }
+  | { type: 'moveToLinePool', memberId: string, role: Role }
+  | { type: 'drawLineup'; result: DrawResult }
+  | { type: "moveToBench"; memberId: string }
   | { type: 'assign'; memberId: string; team: TeamKey; role: Role }
   | { type: 'unassign'; memberId: string }
   | { type: 'unassignAll' };
@@ -88,6 +131,12 @@ export function boardReducer(board: Board, action: BoardAction): Board {
   switch (action.type) {
     case 'load':
       return createBoard(action.members);
+    case 'moveToLinePool':
+      return moveToLinePool(board, action.memberId, action.role);
+    case 'drawLineup':
+      return applyDrawResult(board, action.result);
+    case 'moveToBench':
+      return moveToBench(board, action.memberId);
     case 'assign':
       return assign(board, action.memberId, action.team, action.role);
     case 'unassign':
@@ -97,11 +146,23 @@ export function boardReducer(board: Board, action: BoardAction): Board {
   }
 }
 
-/** 계산된 키 대신 명시적으로 갈라서 팀 키 타입을 지킵니다. */
-function withRoster(board: Board, team: TeamKey, roster: Roster): Board {
-  return team === 'team1'
-    ? { ...board, team1: roster }
-    : { ...board, team2: roster };
+function applyDrawResult(board: Board, result: DrawResult): Board {
+  if (ROLES.every(role => board.linePool[role].length === 0)) {
+    return board;
+  }
+
+  return {
+    ...board,
+    unassigned: [
+      ...board.unassigned,
+      ...rosterMembers(board.team1),
+      ...rosterMembers(board.team2),
+    ],
+    linePool: createEmptyLinePool(),
+    team1: result.team1,
+    team2: result.team2,
+    bench: [...board.bench, ...result.bench],
+  };
 }
 
 /** 멤버를 현재 위치에서 떼어낸 편성판과 그 멤버를 함께 돌려줍니다. */
@@ -121,13 +182,48 @@ function detach(
     };
   }
 
+  const bench = board.bench.find(member => member.id === memberId);
+
+  if (bench) {
+    return {
+      board: {
+        ...board,
+        bench: board.bench.filter(member => member.id !== memberId),
+      },
+      member: bench,
+    };
+  }
+
+  for (const role of ROLES) {
+    const members = board.linePool[role];
+    const member = members.find(candidate => candidate.id === memberId);
+
+    if (!member) {
+      continue;
+    }
+
+    return {
+      board: {
+        ...board,
+        linePool: {
+          ...board.linePool,
+          [role]: members.filter(candidate => candidate.id !== memberId),
+        },
+      },
+      member,
+    };
+  }
+
   for (const team of TEAMS) {
     for (const role of ROLES) {
       const member = board[team][role];
 
       if (member?.id === memberId) {
         return {
-          board: withRoster(board, team, { ...board[team], [role]: null }),
+          board: {
+            ...board,
+            [team]: { ...board[team], [role]: null },
+          },
           member,
         };
       }
@@ -135,6 +231,31 @@ function detach(
   }
 
   return { board, member: null };
+}
+
+function moveToBench(board: Board, memberId: string): Board {
+  const { board: rest, member } = detach(board, memberId);
+  if (!member) 
+    return board;
+
+  return {
+    ...rest,
+    bench: [...rest.bench, member],
+  }
+}
+
+
+function moveToLinePool(board: Board, memberId: string, role: Role) {
+  const { board: rest, member } = detach(board, memberId);
+  if (!member) 
+    return board 
+  return {
+    ...rest,
+    linePool: {
+      ...rest.linePool,
+      [role]: [...rest.linePool[role], member],
+    },
+  };
 }
 
 function assign(
@@ -150,12 +271,34 @@ function assign(
   }
 
   const occupant = rest[team][role];
-  const next = withRoster(rest, team, { ...rest[team], [role]: member });
 
-  // 그 자리에 있던 사람은 미배정으로 밀려납니다.
-  return occupant
-    ? { ...next, unassigned: [...next.unassigned, occupant] }
-    : next;
+  const next = {
+    ...rest,
+    [team]: { ...rest[team], [role]: member },
+  };
+
+  if (!occupant) {
+    return next;
+  }
+
+  for (const sourceTeam of TEAMS) {
+    for (const sourceRole of ROLES) {
+      if (board[sourceTeam][sourceRole]?.id === memberId) {
+        return {
+          ...next,
+          [sourceTeam]: {
+            ...next[sourceTeam],
+            [sourceRole]: occupant,
+          },
+        };
+      }
+    }
+  }
+
+  return {
+    ...next,
+    bench: [...next.bench, occupant],
+  };
 }
 
 function unassign(board: Board, memberId: string): Board {
