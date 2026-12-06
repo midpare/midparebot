@@ -17,7 +17,17 @@ type SetupPanelProps = {
   onApply: () => void;
 };
 
-export default function SetupPanel({ selection, originChannelName, locked, hasBoard, expanded, refreshing, onToggle, onRefresh, onApply }: SetupPanelProps) {
+export default function SetupPanel({ 
+  selection, 
+  originChannelName, 
+  locked, 
+  hasBoard, 
+  expanded, 
+  refreshing, 
+  onToggle, 
+  onRefresh, 
+  onApply 
+}: SetupPanelProps) {
   const { channelId, channelMembers, selectedIds, selectedMembers, channels, selectChannel, toggleMember, selectAll, clearAll } = selection;
 
   return (

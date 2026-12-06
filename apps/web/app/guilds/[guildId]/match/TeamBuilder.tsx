@@ -4,7 +4,7 @@ import { useEffect, useReducer, useRef, useState } from 'react';
 import type { VoiceChannel } from '@/types/voice';
 import styles from './page.module.css';
 import { ApiError, countResult, moveToTeamChannels, returnToOriginChannel } from './api';
-import { boardReducer, createBoard, opponentOf, rosterMembers, ROLES, TEAMS, TeamKey } from './roster';
+import { boardReducer, createBoard, opponentOf, rosterMembers, ROLES, TEAMS, TeamKey, createDrawResult } from './roster';
 import { useChannelSelection } from './useChannelSelection';
 import SetupPanel from './_components/SetupPanel';
 import TeamColumn from './_components/TeamColumn';
@@ -13,7 +13,7 @@ import LinePoolColumn from './_components/LinePoolColumn';
 import Bench from './_components/Bench';
 import MatchIcon from './_components/MatchIcon';
 
-type Phase = 'setup' | 'assigning' | 'moving' | 'confirmed' | 'ending';
+type Phase = 'setup' | 'preparing' | 'adjusting' | 'moving' | 'confirmed' | 'ending';
 
 type TeamBuilderProps = {
   guildId: string;
@@ -39,7 +39,7 @@ export default function TeamBuilder({ guildId, voiceChannels, team1ChannelId, te
   const assignedCount = team1.length + team2.length;
   const poolCount = ROLES.reduce((total, role) => total + board.linePool[role].length, 0);
   const hasBoard = phase !== 'setup';
-  const isEditable = phase === 'setup' || phase === 'assigning';
+  const isEditable = phase === 'setup' || phase == "preparing" || phase === 'adjusting' ;
   const participantCount = hasBoard
     ? board.unassigned.length + poolCount + assignedCount + board.bench.length
     : selection.selectedMembers.length;
@@ -53,7 +53,7 @@ export default function TeamBuilder({ guildId, voiceChannels, team1ChannelId, te
   }, [hasBoard, setupExpanded]);
 
   const canConfirm =
-    phase === 'assigning' &&
+    phase === 'adjusting' &&
     teamChannelsReady &&
     board.unassigned.length === 0 &&
     poolCount === 0 &&
@@ -66,7 +66,7 @@ export default function TeamBuilder({ guildId, voiceChannels, team1ChannelId, te
     setOriginChannelId(selection.channelId);
     dispatch({ type: 'load', members });
     setFirstPick(null);
-    setPhase('assigning');
+    setPhase('preparing');
     setSetupExpanded(false);
     setMessage(members.length + '명의 참가자로 편성을 시작했습니다.');
   }
@@ -80,8 +80,14 @@ export default function TeamBuilder({ guildId, voiceChannels, team1ChannelId, te
     if (!isEditable || !hasBoard) return;
     dispatch({ type: 'unassignAll' });
     setFirstPick(null);
-    setPhase('assigning');
+    setPhase('preparing');
     setMessage('모든 참가자를 대기 목록으로 옮겼습니다.');
+  }
+
+  function drawLineUp() {
+    const teams = createDrawResult(board.linePool);
+    dispatch({ type: 'drawLineup', result: teams });
+    setPhase("adjusting");
   }
 
   // The native select provides the same moves without relying on a pointer drag.
@@ -131,7 +137,7 @@ export default function TeamBuilder({ guildId, voiceChannels, team1ChannelId, te
       setPhase('confirmed');
       setMessage('이동 완료: ' + moved + '명 / 실패: ' + failed + '명');
     } catch (error) {
-      setPhase('assigning');
+      setPhase('adjusting');
       setMessage(toMessage(error, '팀 이동 중 오류가 발생했습니다.'));
     }
   }
@@ -146,7 +152,7 @@ export default function TeamBuilder({ guildId, voiceChannels, team1ChannelId, te
         memberIds: [...team1, ...team2].map(member => member.id),
       });
       const { moved, failed } = countResult(result);
-      setPhase('assigning');
+      setPhase('adjusting');
       setMessage('내전 종료 완료: ' + moved + '명 복귀 / 실패: ' + failed + '명');
     } catch (error) {
       setPhase('confirmed');
@@ -155,7 +161,7 @@ export default function TeamBuilder({ guildId, voiceChannels, team1ChannelId, te
   }
 
   const phaseLabel = {
-    setup: '참가자 선택', assigning: '편성 중', moving: '채널 이동 중',
+    setup: '참가자 선택', preparing: '편성 중', adjusting: '편성 중', moving: '채널 이동 중',
     confirmed: '팀 확정 완료', ending: '채널 복귀 중',
   }[phase];
   const activeStep = !hasBoard ? 0 : isEditable ? 1 : 2;
@@ -277,7 +283,7 @@ export default function TeamBuilder({ guildId, voiceChannels, team1ChannelId, te
                   type="button"
                   className={styles.secondaryButton}
                   onClick={drawFirstPick}
-                  disabled={firstPick !== null || !isEditable}
+                  disabled={firstPick !== null || phase != "adjusting"}
                 >
                   <MatchIcon name="shuffle" />
                   선픽 추첨
@@ -295,9 +301,10 @@ export default function TeamBuilder({ guildId, voiceChannels, team1ChannelId, te
               <LinePoolColumn 
                 linePool={board.linePool} 
                 onMoveToLinePool={(memberId, role) => dispatch({ type: 'moveToLinePool', memberId, role })} 
-                drawLineUp={result => dispatch({ type: 'drawLineup', result })} 
+                drawLineUp={drawLineUp} 
                 clearAssignments={clearAssignments}
                 disabled={!isEditable} 
+                isAdjusting={phase == "adjusting"}
               />
               {TEAMS.map(team => (
                 <TeamColumn

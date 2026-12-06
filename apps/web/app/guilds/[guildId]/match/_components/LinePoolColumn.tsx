@@ -14,9 +14,10 @@ const ROLE_ABBR: Record<Role, string> = {
 type LinePoolColumnProps = {
   linePool: LinePool;
   onMoveToLinePool: (memberId: string, role: Role) => void;
-  drawLineUp: (result: DrawResult) => void;
+  drawLineUp: () => void;
   clearAssignments: () => void;
   disabled: boolean;
+  isAdjusting: boolean
 };
 
 export default function LinePoolColumn({ 
@@ -24,7 +25,8 @@ export default function LinePoolColumn({
   onMoveToLinePool, 
   drawLineUp,
   clearAssignments,
-  disabled 
+  disabled,
+  isAdjusting,
 }: LinePoolColumnProps) {
   const count = ROLES.reduce((total, role) => total + linePool[role].length, 0);
 
@@ -73,7 +75,7 @@ export default function LinePoolColumn({
           type="button"
           className={styles.primaryButton}
           disabled={disabled || count === 0}
-          onClick={() => drawLineUp(createDrawResult(linePool))}
+          onClick={() => drawLineUp()}
         >
           <MatchIcon name="shuffle" />팀 추첨하기
         </button>
@@ -81,6 +83,7 @@ export default function LinePoolColumn({
           type="button" 
           className={styles.secondaryButton} 
           onClick={clearAssignments} 
+          disabled={!isAdjusting}
           title="모든 참가자를 대기 목록으로 이동"
         >
           <MatchIcon name="refresh" />
