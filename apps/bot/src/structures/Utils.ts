@@ -4,6 +4,21 @@ import { CanvasRenderingContext2D, Image } from 'canvas';
 import { MidpareClient } from './Client.js';
 
 export class Utils {
+  public static assertMatched<T extends { matchedCount?: number; upsertedCount?: number }>(result: T, description: string): T {
+    if ((result.matchedCount ?? 0) + (result.upsertedCount ?? 0) === 0)
+      throw new Error(`${description} was not updated because no document matched`);
+
+    return result;
+  }
+
+  public static async requireDocument<T>(query: PromiseLike<T>, description: string): Promise<NonNullable<T>> {
+    const document = await query;
+    if (document == null)
+      throw new Error(`${description} was not found`);
+
+    return document as NonNullable<T>;
+  }
+
   public static dateCal(date: Date, days: number): string {
     const dateVariable = new Date(date);
     dateVariable.setDate(date.getDate() + days);
@@ -19,6 +34,17 @@ export class Utils {
     const day = dateText[3] + month + dateText[2];
 
     return day;
+  }
+
+
+  public static dateStr(): string {
+    const date = new Date();
+
+    const formatted = `${date.getFullYear()}년 ${
+      String(date.getMonth() + 1).padStart(2, "0")
+    }월 ${String(date.getDate()).padStart(2, "0")}일`;
+
+    return formatted;
   }
 
   public static findBot(users: Array<GuildMember>): boolean {
@@ -77,10 +103,10 @@ export class Utils {
   }
 
   public static async reply(interaction: ChatInputCommandInteraction | ButtonInteraction | StringSelectMenuInteraction, options: string): Promise<void> {
-    interaction.reply(options);
+    await interaction.reply(options);
     const replied = await interaction.fetchReply();
     setTimeout(() => {
-      replied.delete();
+      void replied.delete().catch(error => console.error('Failed to delete temporary interaction reply:', error));
     }, 3000);
   }
 

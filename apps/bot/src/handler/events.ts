@@ -18,7 +18,9 @@ export default async function (client: MidpareClient) {
       continue;
 
     client.on(file.name, (...args) => {
-      file.execute(client, ...args);
+      void file.execute(client, ...args).catch(error => {
+        console.error(`Failed to handle Discord event ${String(file.name)}:`, error);
+      });
     });
 
   }

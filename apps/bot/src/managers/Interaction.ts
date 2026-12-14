@@ -5,7 +5,7 @@ import { InteractionOption } from '../structures/interactions/InteractionOptions
 type ExecuteType<T extends ButtonInteraction | ModalSubmitInteraction | StringSelectMenuInteraction, O> = (options: {
   interaction: T,
   options: InteractionOption<O>;
-  client: MidpareClient
+  client: MidpareClient,
 }) => Promise<void>;
 
 export class Interaction<T extends ButtonInteraction | ModalSubmitInteraction | StringSelectMenuInteraction, O> {

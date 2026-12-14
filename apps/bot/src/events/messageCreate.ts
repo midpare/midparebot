@@ -1,17 +1,21 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, Events, MessageCreateOptions, PermissionFlagsBits, StringSelectMenuBuilder, TextChannel, TextInputBuilder, TextInputStyle } from 'discord.js';
 import { search } from 'play-dl'
+import { MidpareClient } from '../structures/Client.js';
 import { Event } from '../managers/Event.js';
 import { Utils } from '../structures/Utils.js';
 import { InteractionOption } from '../structures/interactions/InteractionOptions.js';
 
 export default new Event({
   name: Events.MessageCreate,
-  execute: async (client, msg) => {
+  execute: async (client: MidpareClient, msg) => {
     if (!msg.guildId || msg.author.bot)
       return;
 
     const { guildId } = msg
-    const guild = await client.models.guild.findOne({ id: guildId });
+    const guild = await Utils.requireDocument(
+      client.context.models.guild.findOne({ id: guildId }),
+      `Guild configuration for ${guildId}`,
+    );
     const logChannel = <TextChannel>msg.guild?.channels.cache.get(guild.log.message);
     const msgChannel = <TextChannel>msg.channel;
 
@@ -56,7 +60,7 @@ export default new Event({
         msg.delete();
       }
       for (const i in customIds) {
-        client.interactionOptions.set(customIds[i], new InteractionOption({
+        client.context.registries.interactionOptions.set(customIds[i], new InteractionOption({
           ids: [msg.author.id],
           guildId: msg.guildId!,
           cmd: '',

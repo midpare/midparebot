@@ -16,7 +16,7 @@ export default async function (client: MidpareClient) {
     if (!(file instanceof Model))
       continue;
 
-    Object.defineProperty(client.models, file.name, { value: file.model });
+    Object.defineProperty(client.context.models, file.name, { value: file.model });
   }
   console.log('Successfully handled the models!');
 }

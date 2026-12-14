@@ -1,39 +1,20 @@
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { Events, REST, Routes } from 'discord.js';
-import { Command } from '../managers/Command.js';
 import { MidpareClient } from '../structures/Client.js';
-import { Utils } from '../structures/Utils.js';
 
+export default async function (client: MidpareClient): Promise<void> {
+  client.once(Events.ClientReady, async () => {
+    try {
+      const commands = [...client.context.registries.commands.values()].map(({ aliases, category, usage, execute, ...command }) => command);
+      const applicationId = client.user?.id;
+      if (!applicationId)
+        throw new Error('Discord application is unavailable during command registration');
 
-export default async function (client: MidpareClient) {
-  const __filename = fileURLToPath(import.meta.url);
-  const __dirname = path.dirname(__filename);
-
-  const CommandsFiles = new Array();
-  Utils.getPath(CommandsFiles, __dirname + '/../commands');
-
-  //Wait for bot to login
-  client.on(Events.ClientReady, async () => {
-    let commands = new Array();
-    for (const path of CommandsFiles) {
-      const file = (await import(path)).default;
-
-      if (!(file instanceof Command))
-        continue;
-
-      const { aliases, category, usage, execute, ...command } = file
-      client.commands.set(file.name, file);
-
-      commands.push(command);
+      const rest = new REST().setToken(client.token ?? '');
+      const registeredCommands = await rest.put(Routes.applicationCommands(applicationId), { body: commands });
+      if (Array.isArray(registeredCommands))
+        console.log(`Successfully set up ${registeredCommands.length} commands!`);
+    } catch (error) {
+      console.error('Failed to register Discord commands:', error);
     }
-
-    const rest = new REST().setToken(client.token ?? '');
-    rest.put(Routes.applicationCommands(client.user?.id ?? ''), { body: commands })
-      .then(commands => {
-        if (commands instanceof Array) {
-          console.log(`Successfully set up ${commands.length} commands!`);
-        }   
-      });
   });
 }

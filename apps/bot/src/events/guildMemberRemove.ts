@@ -1,13 +1,18 @@
 import { Events, TextChannel } from 'discord.js';
+import { MidpareClient } from '../structures/Client.js';
 import { Event } from '../managers/Event.js';
+import { Utils } from '../structures/Utils.js';
 
 export default new Event({
   name: Events.GuildMemberRemove,
-  execute: async (client, member) => {
+  execute: async (client: MidpareClient, member) => {
     const { id, guild: { id: guildId } } = member;
-    (await client.models.config.deleteOne({ id, guildId })).deletedCount;
+    (await client.context.models.config.deleteOne({ id, guildId })).deletedCount;
 
-    const guild = await client.models.guild.findOne({ id: guildId });
+    const guild = await Utils.requireDocument(
+      client.context.models.guild.findOne({ id: guildId }),
+      `Guild configuration for ${guildId}`,
+    );
     const logChannel = <TextChannel>member.guild.channels.cache.get(guild.log.join);
     if (!logChannel)
       return;
