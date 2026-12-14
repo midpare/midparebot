@@ -4,6 +4,10 @@ import { createScrimRecruitmentCancelInteraction } from './interactions/cancelVo
 import { createScrimRecruitmentNotificationInteraction } from './interactions/openNotificationMenu.js';
 import { createScrimRecruitmentSendNotificationInteraction } from './interactions/sendNotification.js';
 import { createScrimRecruitmentInteraction } from './interactions/setUser.js';
+import { createScrimRecruitmentAddItemInteraction } from './interactions/addItem.js';
+import { createScrimRecruitmentDeleteItemInteraction } from './interactions/deleteItem.js';
+import { createScrimRecruitmentOpenAddItemInteraction } from './interactions/openAddItem.js';
+import { createScrimRecruitmentOpenDeleteItemInteraction } from './interactions/openDeleteItem.js';
 import { ScrimRecruitmentService } from './ScrimRecruitmentService.js';
 
 export default function registerScrimRecruitment(client: MidpareClient): void {
@@ -20,6 +24,10 @@ export default function registerScrimRecruitment(client: MidpareClient): void {
     createScrimRecruitmentCancelInteraction(service),
     createScrimRecruitmentNotificationInteraction(service),
     createScrimRecruitmentSendNotificationInteraction(service),
+    createScrimRecruitmentOpenAddItemInteraction(service),
+    createScrimRecruitmentAddItemInteraction(service),
+    createScrimRecruitmentOpenDeleteItemInteraction(service),
+    createScrimRecruitmentDeleteItemInteraction(service),
   ];
 
   if (commands.has(command.name))

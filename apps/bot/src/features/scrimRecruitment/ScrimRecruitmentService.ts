@@ -5,8 +5,11 @@ import {
   LabelBuilder,
   ModalBuilder,
   ModalSubmitInteraction,
+  PermissionFlagsBits,
   StringSelectMenuBuilder,
   StringSelectMenuInteraction,
+  TextInputBuilder,
+  TextInputStyle,
 } from 'discord.js';
 import { InteractionOption } from '../../structures/interactions/InteractionOptions.js';
 import { Utils } from '../../structures/Utils.js';
@@ -15,6 +18,11 @@ import { ScrimSession } from './ScrimSession.js';
 type RegisterInteractionOption = (option: InteractionOption<any>) => void;
 type UnregisterInteractionOptions = (customIds: string[]) => void;
 type ScrimVoteInteraction = ButtonInteraction | StringSelectMenuInteraction;
+
+export type ScrimSessionLabelSelection = {
+  sessionId: string;
+  labels: string[];
+};
 
 const SESSION_INACTIVITY_TIMEOUT_MS = 24 * 60 * 60 * 1000;
 
@@ -39,6 +47,8 @@ export class ScrimRecruitmentService {
       guildId,
       interaction.user.id,
       ['9시 30분', '10시', '10시 30분'],
+      Utils.uuid(),
+      Utils.uuid(),
       Utils.uuid(),
       Utils.uuid(),
       Utils.uuid(),
@@ -71,9 +81,18 @@ export class ScrimRecruitmentService {
       }));
       this.registerInteractionOption(new InteractionOption<string>({
         ...optionBase,
-        ids: [session.creatorId],
         cmd: 'match open notification',
         customIds: [session.notificationButtonCustomId],
+      }));
+      this.registerInteractionOption(new InteractionOption<string>({
+        ...optionBase,
+        cmd: 'match open add item',
+        customIds: [session.addItemButtonCustomId],
+      }));
+      this.registerInteractionOption(new InteractionOption<string>({
+        ...optionBase,
+        cmd: 'match open delete item',
+        customIds: [session.deleteItemButtonCustomId],
       }));
       await this.refreshMessage(session);
       this.scheduleExpiration(sessionId);
@@ -105,9 +124,149 @@ export class ScrimRecruitmentService {
     });
   }
 
+  async openAddItemModal(interaction: ButtonInteraction, sessionId: string): Promise<void> {
+    const session = this.getSession(sessionId);
+    this.assertRecruitmentManager(session, interaction);
+    if (session.label.length >= 25)
+      throw new Error('Scrim recruitment cannot have more than 25 options');
+
+    const customId = Utils.uuid();
+    const modal = new ModalBuilder()
+      .setCustomId(customId)
+      .setTitle('모집 항목 추가')
+      .addLabelComponents(
+        new LabelBuilder()
+          .setLabel('추가 위치')
+          .setDescription('맨 앞 또는 선택한 항목 바로 뒤에 추가합니다.')
+          .setStringSelectMenuComponent(
+            new StringSelectMenuBuilder()
+              .setCustomId('insert_position')
+              .setPlaceholder('추가할 위치 선택')
+              .setOptions([
+                { label: '맨 앞에 추가', value: '0' },
+                ...session.label.map((label, index) => ({
+                  label: `${index + 1}번 항목 뒤 (${label.slice(0, 75)})`,
+                  value: String(index + 1),
+                })),
+              ]),
+          ),
+        new LabelBuilder()
+          .setLabel('항목 이름')
+          .setDescription('최대 80자까지 입력할 수 있습니다.')
+          .setTextInputComponent(
+            new TextInputBuilder()
+              .setCustomId('item_name')
+              .setStyle(TextInputStyle.Short)
+              .setPlaceholder('예: 11시')
+              .setMinLength(1)
+              .setMaxLength(80)
+              .setRequired(true),
+          ),
+      );
+
+    this.registerTemporaryModal(session, customId, 'match add item', {
+      sessionId,
+      labels: [...session.label],
+    });
+    await this.showRecruitmentModal(interaction, session, modal, customId);
+  }
+
+  async addItem(
+    interaction: ModalSubmitInteraction,
+    selection: ScrimSessionLabelSelection,
+  ): Promise<void> {
+    const session = this.getSession(selection.sessionId);
+    this.assertRecruitmentManager(session, interaction);
+    const position = Number(interaction.fields.getStringSelectValues('insert_position')[0]);
+    const itemName = interaction.fields.getTextInputValue('item_name').trim();
+    if (!Number.isInteger(position) || position < 0 || position > selection.labels.length)
+      throw new Error(`Invalid scrim recruitment insertion position: ${position}`);
+    if (itemName.length === 0 || itemName.length > 80)
+      throw new Error('Scrim recruitment item name must contain between 1 and 80 characters');
+
+    await interaction.deferUpdate();
+    await this.enqueueSessionUpdate(selection.sessionId, async () => {
+      if (this.sessions.get(selection.sessionId) !== session || !this.hasSameLabels(session, selection.labels))
+        return;
+      if (session.label.length >= 25)
+        return;
+
+      for (const vote of Object.values(session.timesByUser))
+        vote.times = vote.times.map(timeIndex => timeIndex >= position ? timeIndex + 1 : timeIndex);
+      session.label.splice(position, 0, itemName);
+      await this.refreshMessage(session);
+      this.scheduleExpiration(selection.sessionId);
+    });
+  }
+
+  async openDeleteItemModal(interaction: ButtonInteraction, sessionId: string): Promise<void> {
+    const session = this.getSession(sessionId);
+    this.assertRecruitmentManager(session, interaction);
+    if (session.label.length <= 1)
+      throw new Error('Scrim recruitment must keep at least one option');
+
+    const customId = Utils.uuid();
+    const modal = new ModalBuilder()
+      .setCustomId(customId)
+      .setTitle('모집 항목 삭제')
+      .addLabelComponents(
+        new LabelBuilder()
+          .setLabel('삭제할 항목')
+          .setDescription('선택한 항목과 해당 항목에 대한 투표가 삭제됩니다.')
+          .setStringSelectMenuComponent(
+            new StringSelectMenuBuilder()
+              .setCustomId('delete_index')
+              .setPlaceholder('삭제할 항목 선택')
+              .setOptions(session.label.map((label, index) => ({
+                label: `${label.slice(0, 95)}`,
+                value: String(index),
+              }))),
+          ),
+      );
+
+    this.registerTemporaryModal(session, customId, 'match delete item', {
+      sessionId,
+      labels: [...session.label],
+    });
+    await this.showRecruitmentModal(interaction, session, modal, customId);
+  }
+
+  async deleteItem(
+    interaction: ModalSubmitInteraction,
+    selection: ScrimSessionLabelSelection,
+  ): Promise<void> {
+    const session = this.getSession(selection.sessionId);
+    this.assertRecruitmentManager(session, interaction);
+    const index = Number(interaction.fields.getStringSelectValues('delete_index')[0]);
+    if (!Number.isInteger(index) || index < 0 || index >= selection.labels.length)
+      throw new Error(`Invalid scrim recruitment item index: ${index}`);
+
+    await interaction.deferUpdate();
+    await this.enqueueSessionUpdate(selection.sessionId, async () => {
+      if (this.sessions.get(selection.sessionId) !== session || !this.hasSameLabels(session, selection.labels))
+        return;
+      if (session.label.length <= 1)
+        return;
+
+      session.label.splice(index, 1);
+      for (const [userId, vote] of Object.entries(session.timesByUser)) {
+        const times = vote.times
+          .filter(timeIndex => timeIndex !== index)
+          .map(timeIndex => timeIndex > index ? timeIndex - 1 : timeIndex);
+        if (times.length > 0)
+          vote.times = times;
+        else
+          delete session.timesByUser[userId];
+      }
+
+      await this.refreshMessage(session);
+      this.scheduleExpiration(selection.sessionId);
+    });
+  }
+
   async toggleNotificationButton(interaction: ButtonInteraction, sessionId: string): Promise<void> {
     const session = this.getSession(sessionId);
-    this.assertNotificationOwner(session, interaction.user.id);
+    this.assertRecruitmentManager(session, interaction);
 
     if (session.notificationMessage) {
       await interaction.deferUpdate();
@@ -139,20 +298,20 @@ export class ScrimRecruitmentService {
     session: ScrimSession,
   ): Promise<void> {
     const customId = Utils.uuid();
-    const option = new InteractionOption<string>({
-      ids: [session.creatorId],
+    const option = new InteractionOption<ScrimSessionLabelSelection>({
+      ids: [],
       guildId: session.guildId,
       message: interaction.message,
       cmd: 'match send notification',
       customIds: [customId],
-      data: sessionId,
+      data: { sessionId, labels: [...session.label] },
     });
     this.registerInteractionOption(option);
     session.temporaryInteractionIds.add(customId);
 
     const modal = new ModalBuilder()
       .setCustomId(customId)
-      .setTitle('투표 알림 설정')
+      .setTitle('내전 알림 설정')
       .addLabelComponents(
         new LabelBuilder()
           .setLabel('내전 인원수')
@@ -192,22 +351,25 @@ export class ScrimRecruitmentService {
 
   async sendNotification(
     interaction: ModalSubmitInteraction,
-    sessionId: string,
+    selection: ScrimSessionLabelSelection,
   ): Promise<void> {
+    const { sessionId } = selection;
     const session = this.getSession(sessionId);
-    this.assertNotificationOwner(session, interaction.user.id);
+    this.assertRecruitmentManager(session, interaction);
+    if (!this.hasSameLabels(session, selection.labels))
+      throw new Error('Scrim recruitment options changed while the notification form was open');
     const capacity = Number(interaction.fields.getStringSelectValues('capacity')[0]);
     if (![10, 15, 20].includes(capacity))
       throw new Error(`Invalid scrim notification capacity: ${capacity}`);
 
     const timeIndex = Number(interaction.fields.getStringSelectValues('time')[0]);
-    const timeLabel = session.label[timeIndex];
+    const timeLabel = selection.labels[timeIndex];
     if (!timeLabel)
       throw new Error(`Invalid scrim notification time index: ${timeIndex}`);
 
     await interaction.deferUpdate();
     await this.enqueueSessionUpdate(sessionId, async () => {
-      if (this.sessions.get(sessionId) !== session)
+      if (this.sessions.get(sessionId) !== session || !this.hasSameLabels(session, selection.labels))
         return;
 
       if (session.notificationMessage)
@@ -282,9 +444,50 @@ export class ScrimRecruitmentService {
     return session;
   }
 
-  private assertNotificationOwner(session: ScrimSession, userId: string): void {
-    if (session.creatorId !== userId)
-      throw new Error('Only the recruitment creator can send scrim notifications');
+  private assertRecruitmentManager(
+    session: ScrimSession,
+    interaction: ButtonInteraction | ModalSubmitInteraction,
+  ): void {
+    const isCreator = session.creatorId === interaction.user.id;
+    const isServerAdministrator = interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) ?? false;
+    if (!isCreator && !isServerAdministrator)
+      throw new Error('Only the recruitment creator or a server administrator can manage this scrim recruitment');
+  }
+
+  private registerTemporaryModal<T>(
+    session: ScrimSession,
+    customId: string,
+    cmd: string,
+    data: T,
+  ): void {
+    this.registerInteractionOption(new InteractionOption<T>({
+      ids: [],
+      guildId: session.guildId,
+      message: session.message,
+      cmd,
+      customIds: [customId],
+      data,
+    }));
+    session.temporaryInteractionIds.add(customId);
+  }
+
+  private async showRecruitmentModal(
+    interaction: ButtonInteraction,
+    session: ScrimSession,
+    modal: ModalBuilder,
+    customId: string,
+  ): Promise<void> {
+    try {
+      await interaction.showModal(modal);
+    } catch (error) {
+      this.unregisterInteractionOptions([customId]);
+      session.temporaryInteractionIds.delete(customId);
+      throw error;
+    }
+  }
+
+  private hasSameLabels(session: ScrimSession, labels: string[]): boolean {
+    return session.label.length === labels.length && session.label.every((label, index) => label === labels[index]);
   }
 
   private getSessionCustomIds(session: ScrimSession): string[] {
@@ -292,6 +495,8 @@ export class ScrimRecruitmentService {
       session.customId,
       session.cancelButtonCustomId,
       session.notificationButtonCustomId,
+      session.addItemButtonCustomId,
+      session.deleteItemButtonCustomId,
       ...session.temporaryInteractionIds,
     ];
   }

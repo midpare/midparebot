@@ -20,6 +20,8 @@ export class ScrimSession {
   public readonly customId: string;
   public readonly cancelButtonCustomId: string;
   public readonly notificationButtonCustomId: string;
+  public readonly addItemButtonCustomId: string;
+  public readonly deleteItemButtonCustomId: string;
   public message!: Message;
   public notificationMessage: Message | null = null;
   public readonly timesByUser: Record<Snowflake, UserVote> = {};
@@ -32,6 +34,8 @@ export class ScrimSession {
     customId: string,
     cancelButtonCustomId: string,
     notificationButtonCustomId: string,
+    addItemButtonCustomId: string,
+    deleteItemButtonCustomId: string,
   ) {
     this.guildId = guildId;
     this.creatorId = creatorId;
@@ -39,6 +43,8 @@ export class ScrimSession {
     this.customId = customId;
     this.cancelButtonCustomId = cancelButtonCustomId;
     this.notificationButtonCustomId = notificationButtonCustomId;
+    this.addItemButtonCustomId = addItemButtonCustomId;
+    this.deleteItemButtonCustomId = deleteItemButtonCustomId;
   }
 
   get embed(): EmbedBuilder {
@@ -107,8 +113,18 @@ export class ScrimSession {
         .setStyle(ButtonStyle.Secondary),
       new ButtonBuilder()
         .setCustomId(this.notificationButtonCustomId)
-        .setLabel(this.notificationMessage ? '알림 취소' : '투표 알림')
+        .setLabel(this.notificationMessage ? '알림 취소' : '내전 알림')
         .setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder()
+        .setCustomId(this.addItemButtonCustomId)
+        .setLabel('항목 추가')
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(this.label.length >= 25),
+      new ButtonBuilder()
+        .setCustomId(this.deleteItemButtonCustomId)
+        .setLabel('항목 삭제')
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(this.label.length <= 1),
       new ButtonBuilder()
         .setURL(`https://lgdjong.kro.kr/guilds/${this.guildId}/match`)
         .setLabel('팀 짜러가기')
